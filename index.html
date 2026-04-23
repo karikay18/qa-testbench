@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>QA TESTBENCH // Ω</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600&family=Orbitron:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-0:#060608;
+    --bg-1:#0c0d10;
+    --bg-2:#131418;
+    --line:#1e2026;
+    --silver-0:#e9ebee;
+    --silver-1:#b8bcc4;
+    --silver-2:#6b6f78;
+    --silver-3:#3a3d44;
+    --accent:#9ea3ab;
+    --glow:rgba(220,224,232,0.35);
+    --danger:#ff5565;
+    --good:#6aff9a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg-0);color:var(--silver-0);font-family:'JetBrains Mono',ui-monospace,monospace;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  body{
+    background:
+      radial-gradient(1200px 800px at 80% -10%, rgba(200,210,230,0.05), transparent 60%),
+      radial-gradient(900px 700px at -10% 110%, rgba(140,150,170,0.06), transparent 60%),
+      linear-gradient(180deg,#050507 0%,#0a0b0e 100%);
+    min-height:100vh;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:1;
+    background:
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.018) 0 1px, transparent 1px 3px),
+      radial-gradient(circle at 50% 50%, transparent 0, rgba(0,0,0,0.35) 100%);
+    mix-blend-mode:screen;
+  }
+  body::after{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:2;
+    background:
+      linear-gradient(90deg, transparent 0 49.9%, rgba(255,255,255,0.02) 50%, transparent 50.1% 100%),
+      linear-gradient(0deg, transparent 0 49.9%, rgba(255,255,255,0.02) 50%, transparent 50.1% 100%);
+    background-size:80px 80px;
+  }
+
+  /* top bar */
+  .topbar{
+    position:sticky;top:0;z-index:10;
+    display:flex;justify-content:space-between;align-items:center;
+    padding:14px 28px;
+    border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg, rgba(10,11,14,0.85), rgba(10,11,14,0.55));
+    backdrop-filter:blur(8px);
+  }
+  .brand{display:flex;align-items:center;gap:12px;font-family:'Orbitron',sans-serif;letter-spacing:0.22em;font-weight:800}
+  .brand .dot{width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,#f4f6f9,#7b8089);box-shadow:0 0 12px var(--glow)}
+  .brand small{font-family:'JetBrains Mono',monospace;color:var(--silver-2);letter-spacing:0.3em;font-weight:400;margin-left:8px}
+  .status{display:flex;gap:18px;align-items:center;color:var(--silver-2);font-size:12px;letter-spacing:0.2em}
+  .pulse{display:inline-flex;align-items:center;gap:8px}
+  .pulse .p{width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 10px var(--good);animation:pulse 1.6s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+  /* hero */
+  .hero{
+    position:relative;z-index:3;
+    min-height:92vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:40px 24px 60px;text-align:center;
+  }
+  .eyebrow{font-size:11px;letter-spacing:0.6em;color:var(--silver-2);text-transform:uppercase;margin-bottom:18px}
+  .title{
+    font-family:'Orbitron',sans-serif;font-weight:800;
+    font-size:clamp(28px,5vw,52px);letter-spacing:0.08em;
+    background:linear-gradient(180deg,#f8fafc 0%,#9aa0ab 60%,#3c3f47 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 0 40px rgba(200,210,230,0.08);
+  }
+  .sub{color:var(--silver-2);margin-top:12px;font-size:13px;letter-spacing:0.25em}
+
+  /* center button - the Word dispenser */
+  .word-stage{
+    position:relative;margin:54px auto 28px;
+    width:min(520px,90vw);
+    display:flex;flex-direction:column;align-items:center;gap:22px;
+  }
+  .word-display{
+    width:100%;min-height:120px;
+    border:1px solid var(--line);
+    background:
+      linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.3)),
+      radial-gradient(600px 160px at 50% 0%, rgba(200,210,230,0.08), transparent 60%),
+      #0a0b0e;
+    border-radius:14px;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Orbitron',sans-serif;font-weight:600;letter-spacing:0.15em;
+    font-size:clamp(22px,3.4vw,36px);
+    color:var(--silver-0);
+    padding:22px 26px;
+    box-shadow:inset 0 0 40px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.02);
+    position:relative;overflow:hidden;
+  }
+  .word-display .corners span{position:absolute;width:14px;height:14px;border:1px solid var(--silver-2);opacity:.6}
+  .word-display .corners .tl{top:10px;left:10px;border-right:none;border-bottom:none}
+  .word-display .corners .tr{top:10px;right:10px;border-left:none;border-bottom:none}
+  .word-display .corners .bl{bottom:10px;left:10px;border-right:none;border-top:none}
+  .word-display .corners .br{bottom:10px;right:10px;border-left:none;border-top:none}
+  .word-text{position:relative;z-index:2;transition:transform .25s ease, opacity .25s ease}
+  .word-text.flip{transform:translateY(-8px) scale(.96);opacity:0}
+
+  .btn{
+    appearance:none;cursor:pointer;border:none;outline:none;
+    font-family:'Orbitron',sans-serif;letter-spacing:0.25em;font-weight:600;
+    color:#0a0b0e;
+    padding:16px 38px;border-radius:999px;
+    background:linear-gradient(180deg,#f2f4f7 0%,#b8bcc4 48%,#7d8189 100%);
+    box-shadow:
+      0 1px 0 rgba(255,255,255,0.6) inset,
+      0 -2px 6px rgba(0,0,0,0.4) inset,
+      0 10px 30px rgba(0,0,0,0.6),
+      0 0 0 1px rgba(255,255,255,0.08);
+    transition:transform .12s ease, box-shadow .2s ease, filter .2s ease;
+    position:relative;
+    text-transform:uppercase;font-size:13px;
+  }
+  .btn:hover{transform:translateY(-1px);filter:brightness(1.05)}
+  .btn:active{transform:translateY(1px);filter:brightness(.92)}
+  .btn.ghost{
+    background:linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01));
+    color:var(--silver-0);border:1px solid var(--line);
+    box-shadow:0 0 0 1px rgba(255,255,255,0.02) inset, 0 8px 24px rgba(0,0,0,0.35);
+  }
+  .btn.ghost:hover{border-color:var(--silver-2)}
+  .btn .k{margin-left:10px;color:rgba(10,11,14,.55);font-weight:400;letter-spacing:0.15em;font-size:11px}
+
+  .hint{font-size:11px;color:var(--silver-2);letter-spacing:0.35em;text-transform:uppercase}
+
+  /* cluster buttons row */
+  .cluster{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:14px}
+
+  /* charts */
+  .charts{
+    position:relative;z-index:3;
+    padding:24px 28px 60px;max-width:1280px;margin:0 auto;
+  }
+  .panel-head{
+    display:flex;justify-content:space-between;align-items:end;margin:20px 0 16px;
+  }
+  .panel-head h2{font-family:'Orbitron',sans-serif;letter-spacing:0.25em;font-size:14px;color:var(--silver-1);font-weight:600}
+  .panel-head .meta{font-size:11px;color:var(--silver-2);letter-spacing:0.3em}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+  .card{
+    border:1px solid var(--line);border-radius:14px;
+    background:linear-gradient(180deg, #0c0d10 0%, #07080a 100%);
+    padding:16px 16px 10px;position:relative;overflow:hidden;
+    box-shadow:0 10px 40px rgba(0,0,0,0.5), inset 0 0 0 1px rgba(255,255,255,0.02);
+  }
+  .card::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(135deg, rgba(255,255,255,0.035), transparent 40%);
+  }
+  .card .row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .ticker{font-family:'Orbitron',sans-serif;letter-spacing:0.18em;color:var(--silver-0)}
+  .ticker small{color:var(--silver-2);font-weight:400;letter-spacing:0.15em;font-size:10px;margin-left:8px}
+  .price{font-family:'JetBrains Mono',monospace;font-size:18px}
+  .delta.pos{color:var(--good)}
+  .delta.neg{color:var(--danger)}
+  .chart-wrap{height:150px;position:relative}
+  svg.chart{width:100%;height:100%}
+  .axis{stroke:#1c1e24;stroke-width:1}
+  .grid-line{stroke:#14161b;stroke-width:1;stroke-dasharray:2 4}
+
+  /* login section */
+  .auth{
+    position:relative;z-index:3;
+    padding:60px 24px 90px;max-width:720px;margin:0 auto;
+  }
+  .auth-card{
+    border:1px solid var(--line);border-radius:18px;
+    background:
+      radial-gradient(600px 240px at 50% -20%, rgba(200,210,230,0.06), transparent 70%),
+      linear-gradient(180deg,#0a0b0e 0%, #050506 100%);
+    padding:34px 28px;
+    box-shadow:0 30px 80px rgba(0,0,0,0.65), inset 0 0 0 1px rgba(255,255,255,0.02);
+    position:relative;overflow:hidden;
+  }
+  .auth-card h3{font-family:'Orbitron',sans-serif;letter-spacing:0.25em;font-size:16px;margin-bottom:6px}
+  .auth-card p.sub2{color:var(--silver-2);font-size:12px;letter-spacing:0.25em;margin-bottom:22px}
+  .creds{
+    display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px;
+  }
+  .cred{
+    border:1px dashed var(--silver-3);border-radius:10px;padding:10px 12px;background:rgba(255,255,255,0.015);
+  }
+  .cred .label{font-size:10px;letter-spacing:0.35em;color:var(--silver-2);margin-bottom:4px}
+  .cred .val{font-family:'JetBrains Mono',monospace;color:var(--silver-0);word-break:break-all;user-select:all}
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+  .field label{font-size:10px;letter-spacing:0.35em;color:var(--silver-2)}
+  .field input{
+    width:100%;padding:13px 14px;border-radius:10px;
+    background:#0a0b0e;border:1px solid var(--line);color:var(--silver-0);
+    font-family:'JetBrains Mono',monospace;font-size:14px;letter-spacing:.05em;
+    transition:border .2s ease, box-shadow .2s ease;
+  }
+  .field input:focus{outline:none;border-color:var(--silver-1);box-shadow:0 0 0 3px rgba(200,210,230,0.08)}
+  .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
+  .msg{min-height:22px;margin-top:14px;font-size:12px;letter-spacing:0.2em;text-transform:uppercase}
+  .msg.ok{color:var(--good)}
+  .msg.err{color:var(--danger)}
+
+  /* footer */
+  footer{
+    position:relative;z-index:3;
+    padding:22px 28px 40px;text-align:center;color:var(--silver-2);
+    font-size:10px;letter-spacing:0.4em;text-transform:uppercase;
+    border-top:1px solid var(--line);
+  }
+
+  @media (max-width:520px){
+    .creds{grid-template-columns:1fr}
+    .status .hide-sm{display:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <span class="dot"></span>
+    QA.TESTBENCH <small id="build">BUILD-////</small>
+  </div>
+  <div class="status">
+    <span class="hide-sm">NODE <span id="node">//</span></span>
+    <span class="hide-sm">LAT <span id="lat">—</span>ms</span>
+    <span class="pulse"><span class="p"></span>ONLINE</span>
+  </div>
+</div>
+
+<section class="hero">
+  <div class="eyebrow">// SECTION 01 — DISPENSER</div>
+  <div class="title">NON-REPEATING WORD ENGINE</div>
+  <div class="sub">PRESS TO SUMMON · ZERO-COLLISION POOL</div>
+
+  <div class="word-stage">
+    <div class="word-display">
+      <div class="corners"><span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span></div>
+      <div class="word-text" id="wordText">—</div>
+    </div>
+    <button class="btn" id="wordBtn" aria-label="Generate random word">SUMMON WORD<span class="k">[SPACE]</span></button>
+    <div class="hint" id="poolHint">POOL LOADING…</div>
+
+    <div class="cluster">
+      <button class="btn ghost" id="numBtn" aria-label="Random three digit number">000</button>
+      <button class="btn ghost" id="scrollBtn" aria-label="Scroll to login">JUMP → LOGIN ▾</button>
+    </div>
+  </div>
+</section>
+
+<section class="charts" id="charts">
+  <div class="panel-head">
+    <h2>// SECTION 02 — MARKET FEED</h2>
+    <div class="meta">RANDOM · RE-ROLLS EVERY 2.5S</div>
+  </div>
+  <div class="grid" id="chartGrid"></div>
+</section>
+
+<section class="auth" id="auth">
+  <div class="panel-head">
+    <h2>// SECTION 03 — AUTH PROBE</h2>
+    <div class="meta">FAKE · FOR QA ONLY</div>
+  </div>
+  <div class="auth-card">
+    <h3>ACCESS TERMINAL</h3>
+    <p class="sub2">USE THE CREDENTIALS BELOW TO SIMULATE A LOGIN</p>
+
+    <div class="creds">
+      <div class="cred">
+        <div class="label">USERNAME</div>
+        <div class="val" id="credUser">—</div>
+      </div>
+      <div class="cred">
+        <div class="label">PASSWORD</div>
+        <div class="val" id="credPass">—</div>
+      </div>
+    </div>
+
+    <form id="loginForm" autocomplete="off">
+      <div class="field">
+        <label for="u">ENTER USERNAME</label>
+        <input id="u" name="u" placeholder="username" spellcheck="false" />
+      </div>
+      <div class="field">
+        <label for="p">ENTER PASSWORD</label>
+        <input id="p" name="p" type="password" placeholder="password" />
+      </div>
+      <div class="actions">
+        <button class="btn" type="submit">AUTHENTICATE</button>
+        <button class="btn ghost" type="button" id="rotateCreds">ROTATE CREDENTIALS</button>
+      </div>
+      <div class="msg" id="msg">&nbsp;</div>
+    </form>
+  </div>
+</section>
+
+<footer>QA TESTBENCH · BUILT FOR TESTING · NO REAL AUTH · <span id="yr"></span></footer>
+
+<script>
+/* ============== util ============== */
+const $ = (s) => document.querySelector(s);
+const rnd = (a,b) => Math.random()*(b-a)+a;
+const rint = (a,b) => Math.floor(rnd(a,b+1));
+const pick = (arr) => arr[rint(0,arr.length-1)];
+
+/* ============== word engine (zero repeat until exhaustion) ============== */
+const WORDS = [
+  "AURORA","QUANTUM","NEBULA","ZEPHYR","OBSIDIAN","VORTEX","SAPIENT","MERIDIAN","ECLIPSE","HELIOS",
+  "NOCTURNE","PARADOX","TITAN","ORACLE","PHANTOM","CIPHER","VELVET","AZURE","CRIMSON","MYSTIC",
+  "SILHOUETTE","CASCADE","TEMPEST","LUMEN","PULSAR","KINETIC","ZENITH","ONYX","COSMOS","NOMAD",
+  "PHOENIX","GLITCH","STATIC","SOLARIS","EMBER","LATTICE","PRISM","SPECTRE","MONOLITH","HORIZON",
+  "CATALYST","VANGUARD","SIGNAL","RELIC","DRIFT","CINDER","ARCANE","CIRCUIT","HALO","NEXUS",
+  "BINARY","FRACTAL","GRADIENT","SYNTAX","VECTOR","PIXEL","RUNE","SABLE","SERAPH","CHROMA",
+  "BLITZ","TERMINUS","OMEGA","ALPHA","BASTION","VIGIL","MIRAGE","NOVA","ODYSSEY","SHADOW",
+  "STEEL","SILVER","CHROME","GRAPHITE","LUNA","ORBIT","STRATA","APEX","LIMINAL","ENTROPY",
+  "KERNEL","VOID","NEURON","SPIRAL","FUSION","MOMENTUM","ARCHON","GLYPH","THRESHOLD","MATRIX",
+  "SENTINEL","BEACON","HALCYON","ATLAS","ETHER","LYRIC","MOSAIC","NADIR","PARAGON","QUASAR",
+  "RADIANT","SOLACE","TALON","UMBRA","VERTEX","WRAITH","XENON","YONDER","ZEALOT","ABSOLUTE"
+];
+
+const KEY = "qa_word_seen_v1";
+function loadSeen(){ try{ return JSON.parse(localStorage.getItem(KEY)||"[]"); }catch(_){ return []; } }
+function saveSeen(s){ localStorage.setItem(KEY, JSON.stringify(s)); }
+
+let seen = loadSeen();
+let lastWord = null;
+
+function nextWord(){
+  let pool = WORDS.filter(w => !seen.includes(w) && w !== lastWord);
+  if (pool.length === 0){
+    seen = lastWord ? [lastWord] : [];
+    pool = WORDS.filter(w => w !== lastWord);
+  }
+  const w = pool[rint(0,pool.length-1)];
+  seen.push(w);
+  saveSeen(seen);
+  lastWord = w;
+  return w;
+}
+
+function renderWord(word){
+  const el = $("#wordText");
+  el.classList.add("flip");
+  setTimeout(()=>{
+    el.textContent = word;
+    el.classList.remove("flip");
+  }, 180);
+  $("#poolHint").textContent = `POOL ${seen.length}/${WORDS.length} · ZERO-COLLISION GUARANTEED`;
+}
+
+$("#wordBtn").addEventListener("click", ()=> renderWord(nextWord()));
+document.addEventListener("keydown",(e)=>{ if(e.code==="Space" && document.activeElement.tagName!=="INPUT"){e.preventDefault();$("#wordBtn").click();}});
+
+/* ============== random 3-digit button ============== */
+const numBtn = $("#numBtn");
+function roll3(){ numBtn.textContent = String(rint(0,999)).padStart(3,"0"); }
+numBtn.addEventListener("click", roll3);
+
+/* ============== scroll ============== */
+$("#scrollBtn").addEventListener("click", ()=> $("#auth").scrollIntoView({behavior:"smooth",block:"start"}));
+
+/* ============== charts ============== */
+const TICKERS = [
+  {sym:"ΩND",  name:"OMNIDYNE CORP"},
+  {sym:"VRTX", name:"VORTEX LABS"},
+  {sym:"HLX",  name:"HELIX INDUSTRIES"},
+  {sym:"BKNT", name:"BLACKNET SYS"},
+  {sym:"NVR",  name:"NOVARA MINING"},
+  {sym:"ZPH",  name:"ZEPHYR ROBOTICS"}
+];
+
+function genSeries(n=80, start=rnd(40,400)){
+  const out=[start];
+  for(let i=1;i<n;i++){
+    const drift = rnd(-0.02,0.021);
+    const shock = Math.random() < 0.03 ? rnd(-0.06,0.06) : 0;
+    const next = Math.max(1, out[i-1] * (1+drift+shock));
+    out.push(next);
+  }
+  return out;
+}
+
+function buildChart(card, ticker){
+  const data = genSeries();
+  const first = data[0], last = data[data.length-1];
+  const deltaPct = ((last-first)/first)*100;
+  const pos = last >= first;
+  card.querySelector(".ticker").innerHTML = `${ticker.sym}<small>${ticker.name}</small>`;
+  card.querySelector(".price").textContent = last.toFixed(2);
+  const delta = card.querySelector(".delta");
+  delta.textContent = (pos?"▲ +":"▼ ")+deltaPct.toFixed(2)+"%";
+  delta.className = "delta "+(pos?"pos":"neg");
+
+  const svg = card.querySelector("svg.chart");
+  const w = svg.clientWidth || 320, h = svg.clientHeight || 150;
+  const pad = 6;
+  const min = Math.min(...data), max = Math.max(...data);
+  const rng = (max-min) || 1;
+  const xs = (i)=> pad + (i/(data.length-1))*(w-pad*2);
+  const ys = (v)=> h-pad - ((v-min)/rng)*(h-pad*2);
+
+  let path = "";
+  data.forEach((v,i)=> path += (i===0?"M":"L")+xs(i).toFixed(1)+","+ys(v).toFixed(1)+" ");
+  const fillPath = path + `L ${xs(data.length-1).toFixed(1)},${h-pad} L ${xs(0).toFixed(1)},${h-pad} Z`;
+
+  const stroke = pos ? "#9aa0ab" : "#b8bcc4";
+  const fillA  = pos ? "rgba(150,160,175,0.22)" : "rgba(220,225,232,0.12)";
+  const fillB  = "rgba(0,0,0,0)";
+
+  const gridLines = [0.25,0.5,0.75].map(p=>{
+    const y = (h-pad*2)*p + pad;
+    return `<line class="grid-line" x1="${pad}" y1="${y}" x2="${w-pad}" y2="${y}" />`;
+  }).join("");
+
+  svg.innerHTML = `
+    <defs>
+      <linearGradient id="g-${ticker.sym}" x1="0" x2="0" y1="0" y2="1">
+        <stop offset="0%" stop-color="${fillA}"/>
+        <stop offset="100%" stop-color="${fillB}"/>
+      </linearGradient>
+    </defs>
+    ${gridLines}
+    <path d="${fillPath}" fill="url(#g-${ticker.sym})" stroke="none" />
+    <path d="${path}" fill="none" stroke="${stroke}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <line class="axis" x1="${pad}" y1="${h-pad}" x2="${w-pad}" y2="${h-pad}" />
+  `;
+}
+
+function mountCharts(){
+  const grid = $("#chartGrid");
+  grid.innerHTML = "";
+  TICKERS.forEach(t=>{
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <div class="row">
+        <div class="ticker">${t.sym}<small>${t.name}</small></div>
+        <div>
+          <span class="price">0.00</span>
+          <span class="delta">—</span>
+        </div>
+      </div>
+      <div class="chart-wrap"><svg class="chart" preserveAspectRatio="none"></svg></div>
+    `;
+    grid.appendChild(card);
+    buildChart(card, t);
+  });
+}
+function refreshCharts(){
+  document.querySelectorAll("#chartGrid .card").forEach((card,i)=> buildChart(card, TICKERS[i]));
+}
+
+/* ============== fake login ============== */
+const USER_ADJ=["rogue","silver","ghost","neon","matte","obsidian","lunar","quantum","chrome","void","stellar","atomic"];
+const USER_NOUN=["fox","node","shard","echo","raven","circuit","pilot","drone","vector","cipher","alpha","zero"];
+const SYM="!@#$%^&*_-";
+function genUser(){ return `${pick(USER_ADJ)}_${pick(USER_NOUN)}${rint(10,99)}`; }
+function genPass(){
+  let s=""; const len=rint(10,14);
+  const all="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789"+SYM;
+  for(let i=0;i<len;i++) s+=all[rint(0,all.length-1)];
+  return s;
+}
+let CRED = {u:"",p:""};
+function rotateCreds(){
+  CRED.u = genUser();
+  CRED.p = genPass();
+  $("#credUser").textContent = CRED.u;
+  $("#credPass").textContent = CRED.p;
+}
+$("#rotateCreds").addEventListener("click", (e)=>{ e.preventDefault(); rotateCreds(); setMsg(""); });
+
+function setMsg(text, kind){
+  const m = $("#msg");
+  m.textContent = text || " ";
+  m.className = "msg "+(kind||"");
+}
+$("#loginForm").addEventListener("submit",(e)=>{
+  e.preventDefault();
+  const u = $("#u").value.trim();
+  const p = $("#p").value;
+  if(u===CRED.u && p===CRED.p){
+    setMsg("✓ ACCESS GRANTED — SESSION "+rint(100000,999999),"ok");
+  } else {
+    setMsg("✗ ACCESS DENIED — MISMATCH","err");
+  }
+});
+
+/* ============== topbar chrome ============== */
+function setChrome(){
+  $("#build").textContent = "BUILD-"+rint(1000,9999);
+  $("#node").textContent = "N"+rint(10,99);
+  $("#lat").textContent = rint(8,42);
+  $("#yr").textContent = new Date().getFullYear();
+}
+
+/* ============== boot ============== */
+setChrome();
+roll3();
+renderWord(nextWord());
+rotateCreds();
+mountCharts();
+setInterval(refreshCharts, 2500);
+setInterval(()=> $("#lat").textContent = rint(8,42), 1800);
+window.addEventListener("resize", ()=> refreshCharts());
+</script>
+</body>
+</html>
